@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<title>ネル</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(180deg, #1a1530 0%, #0d0a1a 100%);
+    color: #fff;
+    font-family: "Hiragino Sans", "Meiryo", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    width: 480px;
+    max-width: 90vw;
+  }
+  .avatar {
+    width: 100%;
+    display: block;
+    filter: drop-shadow(0 0 24px rgba(255, 180, 220, 0.35));
+  }
+  .name-plate {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 220, 230, 0.15);
+    border: 1px solid rgba(255, 200, 220, 0.4);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #ffd5e1;
+  }
+  .subtitle {
+    margin-top: 20px;
+    max-width: 600px;
+    min-height: 80px;
+    padding: 16px 24px;
+    background: rgba(0, 0, 0, 0.55);
+    border-left: 4px solid #ff9ec3;
+    border-radius: 8px;
+    font-size: 22px;
+    line-height: 1.6;
+    text-align: center;
+    transition: opacity 0.3s;
+  }
+  .subtitle.idle { opacity: 0.35; }
+  .status-bar {
+    position: fixed;
+    bottom: 12px;
+    right: 16px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    font-family: monospace;
+  }
+  .status-bar .live { color: #8eff8e; }
+  .status-bar .dead { color: #ff8e8e; }
+
+  /* === avatar parts === */
+  .eye {
+    transform-origin: center;
+    animation: blink 5s infinite;
+  }
+  .eye.right { animation-delay: 0.1s; }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    94%, 98%      { transform: scaleY(0.08); }
+  }
+  .mouth-closed { display: block; }
+  .mouth-open   { display: none; }
+  .speaking .mouth-closed { display: none; }
+  .speaking .mouth-open   { display: block; animation: mouth 0.28s infinite alternate; }
+  @keyframes mouth {
+    0%   { transform: scaleY(0.4); }
+    100% { transform: scaleY(1.0); }
+  }
+  .cheek { opacity: 0.55; }
+  .speaking .cheek { opacity: 0.85; transition: opacity 0.4s; }
+  .halo {
+    transform-origin: 240px 220px;
+    animation: halo 8s linear infinite;
+    opacity: 0.4;
+  }
+  @keyframes halo {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="name-plate">ネ ル</div>
+
+  <svg id="avatar" class="avatar" viewBox="0 0 480 480">
+    <!-- halo / decorative ring -->
+    <g class="halo">
+      <circle cx="240" cy="220" r="200" stroke="url(#haloGrad)" stroke-width="2" fill="none" />
+      <circle cx="240" cy="220" r="180" stroke="url(#haloGrad)" stroke-width="1" fill="none" stroke-dasharray="6 10" />
+    </g>
+    <defs>
+      <radialGradient id="faceGrad" cx="0.5" cy="0.4" r="0.7">
+        <stop offset="0%"   stop-color="#fff5f7" />
+        <stop offset="100%" stop-color="#ffd5e3" />
+      </radialGradient>
+      <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="#a087ff" />
+        <stop offset="100%" stop-color="#5d4fc7" />
+      </linearGradient>
+      <linearGradient id="haloGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%"   stop-color="#ff9ec3" stop-opacity="0.8" />
+        <stop offset="100%" stop-color="#7df0ff" stop-opacity="0.4" />
+      </linearGradient>
+    </defs>
+
+    <!-- back hair -->
+    <path d="M 80 280 Q 60 160 240 80 Q 420 160 400 280 L 380 360 Q 240 380 100 360 Z"
+          fill="url(#hairGrad)" />
+
+    <!-- face -->
+    <ellipse cx="240" cy="240" rx="140" ry="160" fill="url(#faceGrad)" />
+
+    <!-- cheek blush -->
+    <ellipse class="cheek" cx="155" cy="270" rx="20" ry="12" fill="#ff8eb0" />
+    <ellipse class="cheek" cx="325" cy="270" rx="20" ry="12" fill="#ff8eb0" />
+
+    <!-- eyes -->
+    <g class="eye left">
+      <ellipse cx="190" cy="230" rx="14" ry="22" fill="#2a1e4a" />
+      <circle cx="194" cy="222" r="6" fill="#fff" />
+    </g>
+    <g class="eye right">
+      <ellipse cx="290" cy="230" rx="14" ry="22" fill="#2a1e4a" />
+      <circle cx="294" cy="222" r="6" fill="#fff" />
+    </g>
+
+    <!-- mouth (closed) -->
+    <path class="mouth-closed"
+          d="M 220 305 Q 240 318 260 305"
+          stroke="#c44d75" stroke-width="3" fill="none" stroke-linecap="round" />
+    <!-- mouth (open) -->
+    <g class="mouth-open">
+      <ellipse cx="240" cy="312" rx="14" ry="10" fill="#5d2240" />
+      <ellipse cx="240" cy="316" rx="9" ry="4" fill="#ff6d96" />
+    </g>
+
+    <!-- front hair bangs -->
+    <path d="M 105 200 Q 150 120 240 100 Q 330 120 375 200 Q 340 150 270 145 Q 240 175 210 145 Q 140 150 105 200 Z"
+          fill="url(#hairGrad)" />
+  </svg>
+</div>
+
+<div id="subtitle" class="subtitle idle">― 起動中 ―</div>
+
+<div class="status-bar">
+  <span id="conn">●</span>
+  <span id="tick">tick: --</span>
+</div>
+
+<script>
+  const avatar    = document.getElementById('avatar');
+  const subtitle  = document.getElementById('subtitle');
+  const conn      = document.getElementById('conn');
+  const tickLabel = document.getElementById('tick');
+
+  let lastSubtitle  = '';
+  let lastSpeaking  = false;
+  let lastTickStamp = '';
+
+  async function fetchText(path) {
+    try {
+      const r = await fetch(path + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      return await r.text();
+    } catch { return null; }
+  }
+
+  async function fetchHead(path) {
+    try {
+      const r = await fetch(path + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      return r.ok;
+    } catch { return false; }
+  }
+
+  async function poll() {
+    const [sub, isSpeaking] = await Promise.all([
+      fetchText('/state/subtitle.txt'),
+      fetchHead('/state/speaking.flag'),
+    ]);
+    if (sub === null) {
+      conn.textContent = '●';
+      conn.className   = 'dead';
+    } else {
+      conn.className   = 'live';
+      if (sub && sub.trim() !== lastSubtitle) {
+        lastSubtitle = sub.trim();
+        subtitle.textContent = lastSubtitle;
+        subtitle.classList.remove('idle');
+      }
+    }
+    if (isSpeaking !== lastSpeaking) {
+      lastSpeaking = isSpeaking;
+      avatar.classList.toggle('speaking', isSpeaking);
+    }
+    if (!isSpeaking && lastSubtitle) {
+      // 喋り終わって 6 秒以上経ったら subtitle を fade
+      setTimeout(() => {
+        if (!lastSpeaking) subtitle.classList.add('idle');
+      }, 6000);
+    }
+    tickLabel.textContent = 'tick: ' + new Date().toLocaleTimeString();
+  }
+
+  setInterval(poll, 250);
+  poll();
+</script>
+
+</body>
+</html>
