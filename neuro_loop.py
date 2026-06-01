@@ -56,6 +56,16 @@ def log(msg: str, **_ignore) -> None:
     print(line, end="", flush=True)
 
 
+def stage_log(stage: str, **fields) -> None:
+    """Structured per-stage observability. Pairs each tick boundary with a
+    grep-able [stage:X] marker + key=value fields. Added 2026-06-02 to make
+    silent-failure modes observable — the lesson from the v0 abandoned state
+    was that 'tick fires, brain stays silent' is the worst class of bug.
+    """
+    parts = " ".join(f"{k}={v}" for k, v in fields.items())
+    log(f"[stage:{stage}] {parts}")
+
+
 @dataclass
 class State:
     tick: int = 0
@@ -203,9 +213,11 @@ def main() -> None:
             except Exception:
                 pass
             log(f"[tick={state.tick}] enter chat_file={chat_size}B cursor={cursor_val}")
+            stage_log("tick", n=state.tick, chat_bytes=chat_size, cursor=cursor_val, qsize=_speech_q.qsize())
             t_dec_start = time.time()
             action, ctx = decide_action(state)
             t_dec = time.time() - t_dec_start
+            stage_log("decide", action=action, t_dec_ms=int(t_dec * 1000))
 
             if action == "silent":
                 log(f"[tick={state.tick} dec={t_dec:.2f}s] silent (qsize={_speech_q.qsize()})", flush=True)
